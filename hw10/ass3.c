@@ -135,8 +135,18 @@ int main(){
 
     printf("All %d items produced and consumed\n", PRODUCER_THREADS * K);
 
-    sem_destroy(&empty_slots);
-    sem_destroy(&full_slots);
-    pthread_mutex_destroy(&buffer_mutex);
+    if (sem_destroy(&empty_slots) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    if (sem_destroy(&full_slots) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    err = pthread_mutex_destroy(&buffer_mutex);
+    if (err != 0){
+        fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+        return 1;
+    }
     return 0;
 }

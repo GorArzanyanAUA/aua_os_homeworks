@@ -91,8 +91,17 @@ int main(){
     }
     printf("\n");
 
-    sem_destroy(&sem_a);
-    sem_destroy(&sem_b);
-    sem_destroy(&sem_c);
+    if (sem_destroy(&sem_a) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    if (sem_destroy(&sem_b) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    if (sem_destroy(&sem_c) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
     return 0;
 }

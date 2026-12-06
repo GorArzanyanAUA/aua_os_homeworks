@@ -159,8 +159,19 @@ int main(int argc, char *argv[]){
         }
     }
 
-    if (use_spin) pthread_spin_destroy(&spin);
-    else          pthread_mutex_destroy(&mutex);
+    if (use_spin){
+        err = pthread_spin_destroy(&spin);
+        if (err != 0){
+            fprintf(stderr, "pthread_spin_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    } else {
+        err = pthread_mutex_destroy(&mutex);
+        if (err != 0){
+            fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    }
 
     printf("Mode: %s + %s\n", argv[1], argv[2]);
     printf("Final balance: %lld (expected 0)\n", balance);

@@ -97,8 +97,19 @@ int main(int argc, char *argv[]){
         }
     }
 
-    if (argv[1][0] == 'B') pthread_mutex_destroy(&mutex);
-    if (argv[1][0] == 'C') pthread_spin_destroy(&spin);
+    if (argv[1][0] == 'B'){
+        err = pthread_mutex_destroy(&mutex);
+        if (err != 0){
+            fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    } else if (argv[1][0] == 'C'){
+        err = pthread_spin_destroy(&spin);
+        if (err != 0){
+            fprintf(stderr, "pthread_spin_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    }
 
     printf("Expected value %lld\n", (long long)N*M);
     printf("Actual value   %lld\n", counter);
@@ -305,8 +316,19 @@ int main(int argc, char *argv[]){
         }
     }
 
-    if (use_spin) pthread_spin_destroy(&spin);
-    else          pthread_mutex_destroy(&mutex);
+    if (use_spin){
+        err = pthread_spin_destroy(&spin);
+        if (err != 0){
+            fprintf(stderr, "pthread_spin_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    } else {
+        err = pthread_mutex_destroy(&mutex);
+        if (err != 0){
+            fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    }
 
     printf("Mode: %s + %s\n", argv[1], argv[2]);
     printf("Final balance: %lld (expected 0)\n", balance);
@@ -487,9 +509,19 @@ int main(){
 
     printf("All %d items produced and consumed\n", PRODUCER_THREADS * K);
 
-    sem_destroy(&empty_slots);
-    sem_destroy(&full_slots);
-    pthread_mutex_destroy(&buffer_mutex);
+    if (sem_destroy(&empty_slots) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    if (sem_destroy(&full_slots) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    err = pthread_mutex_destroy(&buffer_mutex);
+    if (err != 0){
+        fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+        return 1;
+    }
     return 0;
 }
 ```
@@ -620,9 +652,18 @@ int main(){
     }
     printf("\n");
 
-    sem_destroy(&sem_a);
-    sem_destroy(&sem_b);
-    sem_destroy(&sem_c);
+    if (sem_destroy(&sem_a) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    if (sem_destroy(&sem_b) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    if (sem_destroy(&sem_c) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
     return 0;
 }
 ```
@@ -734,8 +775,15 @@ int main(){
 
     printf("Max printers in use at once: %d (K = %d)\n", max_active, K);
 
-    sem_destroy(&printers);
-    pthread_mutex_destroy(&counter_mutex);
+    if (sem_destroy(&printers) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    err = pthread_mutex_destroy(&counter_mutex);
+    if (err != 0){
+        fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+        return 1;
+    }
     return 0;
 }
 ```

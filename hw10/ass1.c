@@ -97,8 +97,19 @@ int main(int argc, char *argv[]){
         }
     }
 
-    if (argv[1][0] == 'B') pthread_mutex_destroy(&mutex);
-    if (argv[1][0] == 'C') pthread_spin_destroy(&spin);
+    if (argv[1][0] == 'B'){
+        err = pthread_mutex_destroy(&mutex);
+        if (err != 0){
+            fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    } else if (argv[1][0] == 'C'){
+        err = pthread_spin_destroy(&spin);
+        if (err != 0){
+            fprintf(stderr, "pthread_spin_destroy: %s\n", strerror(err));
+            return 1;
+        }
+    }
 
     printf("Expected value %lld\n", (long long)N*M);
     printf("Actual value   %lld\n", counter);

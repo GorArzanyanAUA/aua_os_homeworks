@@ -82,7 +82,14 @@ int main(){
 
     printf("Max printers in use at once: %d (K = %d)\n", max_active, K);
 
-    sem_destroy(&printers);
-    pthread_mutex_destroy(&counter_mutex);
+    if (sem_destroy(&printers) == -1){
+        perror("sem_destroy");
+        return 1;
+    }
+    err = pthread_mutex_destroy(&counter_mutex);
+    if (err != 0){
+        fprintf(stderr, "pthread_mutex_destroy: %s\n", strerror(err));
+        return 1;
+    }
     return 0;
 }
